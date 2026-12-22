@@ -15,6 +15,7 @@ def check(text):
     assert isinstance(text, str) and text.strip(), "empty entry"
     assert "\n" not in text.strip(), "must be one line"
     assert len(text) <= MAX_CHARS, f"{len(text)} chars over cap {MAX_CHARS}"
+    assert not any(ord(c) < 32 for c in text), "control character in entry"
     low = text.lower()
     for beat in REQUIRED:
         assert beat.lower() in low, f"missing beat: {beat}"
@@ -38,6 +39,8 @@ def main():
     os.makedirs(out, exist_ok=True)
     with open(os.path.join(out, "entry.txt"), "w", encoding="utf-8") as f:
         f.write(ENTRY + "\n")
+    written = open(os.path.join(out, "entry.txt"), encoding="utf-8").read()
+    assert written == ENTRY + "\n", "read-back mismatch"
     print(f"entry.txt written: {n}/{MAX_CHARS} chars")
     print(ENTRY)
 
